@@ -35,11 +35,14 @@ public class BeanDefinition {
 	}
 
 	public void setBeanClassName(String beanClassName) {
+		if (beanClassName == null || beanClassName.trim().isEmpty()) {
+			throw new IllegalArgumentException("Bean class name must not be null or empty");
+		}
 		this.beanClassName = beanClassName;
 		try {
 			this.beanClass = Class.forName(beanClassName);
 		} catch (ClassNotFoundException e) {
-			e.printStackTrace();
+			throw new IllegalStateException("Bean class not found: " + beanClassName, e);
 		}
 	}
 

@@ -44,13 +44,23 @@ public class XmlBeanDefinitionReader extends AbstractBeanDefinitionReader{
 	protected void doLoadBeanDefinitions(InputStream inputStream) throws Exception {
 		// 获取工厂
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		// Disable external entities to prevent XXE attacks
+		factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setXIncludeAware(false);
+		factory.setExpandEntityReferences(false);
 		// 获取生成器
 		DocumentBuilder docBuilder = factory.newDocumentBuilder();
-		// 解析为Document
-		Document doc = docBuilder.parse(inputStream);
-		// 解析并注册其中的bean
-		registerBeanDefinitions(doc);
-		inputStream.close();
+		try {
+			// 解析为Document
+			Document doc = docBuilder.parse(inputStream);
+			// 解析并注册其中的bean
+			registerBeanDefinitions(doc);
+		} finally {
+			inputStream.close();
+		}
 	}
 	
 	public void registerBeanDefinitions(Document doc) {
