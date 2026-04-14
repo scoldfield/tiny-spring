@@ -35,11 +35,24 @@ public class BeanDefinition {
 	}
 
 	public void setBeanClassName(String beanClassName) {
+		if (beanClassName == null || beanClassName.trim().isEmpty()) {
+			throw new IllegalArgumentException("Bean class name must not be null or empty");
+		}
+		// Reject class names outside expected application packages to limit arbitrary class loading
+		if (beanClassName.startsWith("java.lang.Runtime")
+				|| beanClassName.startsWith("java.lang.ProcessBuilder")
+				|| beanClassName.startsWith("java.lang.reflect.Proxy")
+				|| beanClassName.startsWith("javax.naming.")
+				|| beanClassName.startsWith("java.net.")
+				|| beanClassName.startsWith("java.io.")
+				|| beanClassName.startsWith("java.lang.Thread")) {
+			throw new IllegalArgumentException("Bean class is not allowed for security reasons: " + beanClassName);
+		}
 		this.beanClassName = beanClassName;
 		try {
 			this.beanClass = Class.forName(beanClassName);
 		} catch (ClassNotFoundException e) {
-			e.printStackTrace();
+			throw new IllegalArgumentException("Bean class not found: " + beanClassName, e);
 		}
 	}
 
