@@ -2,6 +2,7 @@ package com.ysj.tinySpring.beans.xml;
 
 import java.io.InputStream;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -44,6 +45,14 @@ public class XmlBeanDefinitionReader extends AbstractBeanDefinitionReader{
 	protected void doLoadBeanDefinitions(InputStream inputStream) throws Exception {
 		// 获取工厂
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		// Harden against XXE attacks
+		factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+		factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setXIncludeAware(false);
+		factory.setExpandEntityReferences(false);
 		// 获取生成器
 		DocumentBuilder docBuilder = factory.newDocumentBuilder();
 		// 解析为Document
